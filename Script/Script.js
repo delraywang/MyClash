@@ -47,12 +47,15 @@ const ruleOptionsEnable = {
 // 定义前置规则
 const prefixRules = [
   // 私有网络直连
-  'RULE-SET,private,直连',
+  'RULE-SET,private,DIRECT',
+  'RULE-SET,private_ip,DIRECT,no-resolve',
 
   // 国内直连
   'RULE-SET,geolocation-cn,直连',
   'RULE-SET,games_cn,直连', // 已包含 steam 下载域名
+  'RULE-SET,games_download_cn,直连',
   'RULE-SET,synology,直连',
+  'RULE-SET,nvidia_cn,直连',
   'RULE-SET,apple_cn,直连',
   'RULE-SET,microsoft_cn,直连',
   'DOMAIN,fsend.cn,直连',
@@ -233,11 +236,23 @@ const baseRuleProviders = {
     path: './ruleset/category-games@cn.mrs',
     'path-in-bundle': 'geo/geosite/category-games@cn.mrs',
   },
+  games_download_cn: {
+    ...ruleProviderCommonDomain,
+    url: `${ruleSetBaseUrl}geosite/category-game-platforms-download@cn.mrs`,
+    path: './ruleset/category-game-platforms-download@cn.mrs',
+    'path-in-bundle': 'geo/geosite/category-game-platforms-download@cn.mrs',
+  },
   synology: {
     ...ruleProviderCommonDomain,
     url: `${ruleSetBaseUrl}geosite/synology.mrs`,
     path: './ruleset/synology.mrs',
     'path-in-bundle': 'geo/geosite/synology.mrs',
+  },
+  nvidia_cn: {
+    ...ruleProviderCommonDomain,
+    url: `${ruleSetBaseUrl}geosite/nvidia@cn.mrs`,
+    path: './ruleset/nvidia@cn.mrs',
+    'path-in-bundle': 'geo/geosite/nvidia@cn.mrs',
   },
   apple_cn: {
     ...ruleProviderCommonDomain,
@@ -924,6 +939,7 @@ const commonDnsList = [
   '1.12.12.12',
   '120.53.53.53',
   '2402:4e00::',
+  '2402:4e00:1::',
   'doh.pub',
   'dot.pub',
   'dns.pub',
@@ -971,6 +987,10 @@ const commonDnsList = [
   '52.80.52.52',
   '117.50.60.30',
   '52.80.60.30',
+  '2400:7fc0:849e:200::4',
+  '2404:c2c0:85d8:901::4',
+  '2400:7fc0:849e:200::8',
+  '2404:c2c0:85d8:901::8',
   'onedns.net',
 
   // 清华大学 TUNA
@@ -984,6 +1004,14 @@ const commonDnsList = [
   // 中国科学技术大学（教育网防污染）
   '202.141.162.123',
   '202.141.178.13',
+
+  // Quad101（TWNIC，中国台湾）
+  '101.101.101.101',
+  '101.102.103.104',
+  '2001:de4::101',
+  '2001:de4::102',
+  'quad101',
+  'twnic',
 
   // ==================== 国外 ====================
 
@@ -1009,62 +1037,122 @@ const commonDnsList = [
   '8.8.4.4',
   '2001:4860:4860::8888',
   '2001:4860:4860::8844',
+  '2001:4860:4860::6464',
+  '2001:4860:4860::64',
   'dns.google',
 
-  // Quad9
+  // Quad9（推荐 Secure / Secured / Unsecured / ECS）
   '9.9.9.9',
   '9.9.9.10',
   '9.9.9.11',
-  '149.112.112.112',
+  '149.112.112.9',
   '149.112.112.10',
   '149.112.112.11',
+  '149.112.112.112',
   '2620:fe::fe',
   '2620:fe::9',
+  '2620:fe::10',
+  '2620:fe::11',
   'quad9',
 
-  // Cisco OpenDNS（含 FamilyShield）
+  // Cisco OpenDNS（含 FamilyShield/DoH）
   '208.67.222.222',
   '208.67.220.220',
   '208.67.222.123',
   '208.67.220.123',
+  '146.112.41.2',
+  '146.112.41.3',
+  '146.112.41.4',
+  '146.112.41.5',
   '2620:119:35::35',
   '2620:119:53::53',
   '2620:119:35::123',
   '2620:119:53::123',
+  '2620:119:fc::2',
+  '2620:119:fc::3',
+  '2620:119:fc::4',
+  '2620:119:fc::5',
+  '2620:0:ccc::2',
+  '2620:0:ccd::2',
   'opendns',
 
-  // AdGuard DNS（含家庭版）
+  // AdGuard DNS（含家庭版/无过滤版）
   '94.140.14.14',
   '94.140.15.15',
   '94.140.14.15',
   '94.140.15.16',
+  '94.140.14.140',
+  '94.140.14.141',
   '2a10:50c0::ad1:ff',
   '2a10:50c0::ad2:ff',
   '2a10:50c0::bad1:ff',
   '2a10:50c0::bad2:ff',
+  '2a10:50c0::1:ff',
+  '2a10:50c0::2:ff',
   'adguard',
 
-  // Control D
+  // Control D（免费解析 0-5 档 + DoH/DoT 引导端点）
   '76.76.2.0',
+  '76.76.2.1',
+  '76.76.2.2',
+  '76.76.2.3',
+  '76.76.2.4',
+  '76.76.2.5',
+  '76.76.2.11',
   '76.76.10.0',
+  '76.76.10.1',
+  '76.76.10.2',
+  '76.76.10.3',
+  '76.76.10.4',
+  '76.76.10.5',
+  '76.76.10.11',
   '76.76.19.19',
   '76.223.122.150',
+  '2606:1a40::',
+  '2606:1a40::1',
+  '2606:1a40::2',
+  '2606:1a40::3',
+  '2606:1a40::4',
+  '2606:1a40::5',
+  '2606:1a40::11',
+  '2606:1a40:1::',
+  '2606:1a40:1::1',
+  '2606:1a40:1::2',
+  '2606:1a40:1::3',
+  '2606:1a40:1::4',
+  '2606:1a40:1::5',
+  '2606:1a40:1::11',
+  'controld',
 
-  // CleanBrowsing（含安全/家庭版）
+  // CleanBrowsing（安全/家庭/成人版 IPv6）
   '185.228.168.9',
   '185.228.169.9',
   '185.228.168.10',
   '185.228.169.11',
   '185.228.168.168',
   '185.228.169.168',
+  '2a0d:2a00:1::',
+  '2a0d:2a00:1::1',
   '2a0d:2a00:1::2',
+  '2a0d:2a00:2::',
+  '2a0d:2a00:2::1',
   '2a0d:2a00:2::2',
+  'cleanbrowsing',
 
-  // Yandex DNS
+  // Yandex DNS（Basic/Safe/Family）
   '77.88.8.8',
   '77.88.8.1',
+  '77.88.8.88',
+  '77.88.8.2',
+  '77.88.8.7',
+  '77.88.8.3',
   '2a02:6b8::feed:0ff',
   '2a02:6b8:0:1::feed:0ff',
+  '2a02:6b8::feed:bad',
+  '2a02:6b8:0:1::feed:bad',
+  '2a02:6b8::feed:a11',
+  '2a02:6b8:0:1::feed:a11',
+  'yandex',
 
   // Neustar UltraDNS
   '156.154.70.1',
@@ -1074,13 +1162,54 @@ const commonDnsList = [
   '2610:a1:1018::1',
   '2610:a1:1019::1',
 
-  // Mullvad DNS
+  // Mullvad DNS（无过滤/广告/base/extended/family/all，公共服务已于 2026-11 关停，保留历史条目）
   '194.242.2.2',
+  '194.242.2.3',
+  '194.242.2.4',
+  '194.242.2.5',
+  '194.242.2.6',
+  '194.242.2.9',
   '2a07:e340::2',
+  '2a07:e340::3',
+  '2a07:e340::4',
+  '2a07:e340::5',
+  '2a07:e340::6',
+  '2a07:e340::9',
+  'mullvad',
 
   // Hurricane Electric
   '74.82.42.42',
   '2001:470:20::2',
+  'ordns.he.net',
+
+  // DNS.SB
+  '185.222.222.222',
+  '45.11.45.11',
+  '2a09::',
+  '2a11::',
+  'dns.sb',
+  'doh.sb',
+
+  // Level3 / Lumen
+  '4.2.2.1',
+  '4.2.2.2',
+  '4.2.2.3',
+  '4.2.2.4',
+  '4.2.2.5',
+  '4.2.2.6',
+
+  // Comodo Secure DNS
+  '8.26.56.26',
+  '8.20.247.20',
+  'comodo',
+
+  // Neustar UltraDNS（原 Verisign Public DNS，2020-12 转让至 Neustar）
+  '64.6.64.6',
+  '64.6.65.6',
+
+  // Oracle OCI Recursive DNS（原 Dyn）
+  '216.146.35.35',
+  '216.146.36.36',
 
   // NextDNS
   'nextdns',
@@ -1097,7 +1226,7 @@ const commonDnsRegex = new RegExp(
 
 // 国内外 DNS 定义
 const chinaDNS = ['223.5.5.5#DIRECT', '119.29.29.29#DIRECT'];
-const foreignDNS = ['https://cloudflare-dns.com/dns-query#默认代理', 'https://dns.google/dns-query#默认代理'];
+const foreignDNS = ['1.1.1.1#默认代理', 'https://dns.google/dns-query#默认代理'];
 const defaultDNS = ['114.114.114.114#DIRECT', 'tls://223.5.5.5#DIRECT', 'https://1.12.12.12/dns-query#DIRECT'];
 const proxyServerDNS = ['114.114.114.114#DIRECT', 'tls://223.5.5.5#DIRECT', 'https://doh.pub/dns-query#DIRECT'];
 
@@ -1255,8 +1384,9 @@ function createHostFinder(hostEntries) {
  * 根据订阅 hosts 映射改写节点 server，改写后无需再复制 hosts 进新配置。
  * 支持链式映射（如 a: b、b: c 时节点 a 改写为 c）；
  * 回环映射（a: b、b: a）由内核校验拒绝，此处仅以已访问集合防御性终止
+ * onRewrite(source, target) 可选：每完成一次改写回调一次，由调用方收集被改写的域名
  */
-function applyHostsToProxies(proxies, hosts) {
+function applyHostsToProxies(proxies, hosts, onRewrite) {
   if (!hosts || typeof hosts !== 'object') return proxies;
 
   const hostEntries = Object.entries(hosts)
@@ -1296,7 +1426,10 @@ function applyHostsToProxies(proxies, hosts) {
   return proxies.map((proxy) => {
     if (typeof proxy.server !== 'string') return proxy;
     const server = resolve(proxy.server);
-    return server === proxy.server ? proxy : { ...proxy, server };
+    if (server === proxy.server) return proxy;
+
+    if (onRewrite) onRewrite(proxy.server, server);
+    return { ...proxy, server };
   });
 }
 
@@ -1377,38 +1510,88 @@ function simplifyDomainPolicy(policy) {
 }
 
 /**
+ * 判断单个 DNS 是否指向本地监听（忽略大小写、不比较端口）：
+ * 1. 指向回环地址 127.0.0.1（如 udp://127.0.0.1:7874）
+ * 2. DNS 值包含非空的 listen 值
+ */
+function isLocalListenDns(dns, listenValue) {
+  const value = String(dns ?? '').toLowerCase();
+  if (value.length === 0) return false;
+
+  if (value.includes('127.0.0.1')) return true;
+
+  if (typeof listenValue !== 'string' || listenValue.length === 0) return false;
+
+  return value.includes(listenValue.toLowerCase());
+}
+
+/**
+ * 判断单个 DNS 或 policy 条目的 DNS 列表是否「有且仅有一条」且指向本地 listen 监听
+ * （如 listen 为 127.0.0.1:7874 时的 udp://127.0.0.1:7874）
+ */
+function isSingleLocalListenDns(dnsValue, listenValue) {
+  const dnsList = (Array.isArray(dnsValue) ? dnsValue : [dnsValue]).filter(
+    (value) => String(value ?? '').trim() !== '',
+  );
+
+  return dnsList.length === 1 && isLocalListenDns(dnsList[0], listenValue);
+}
+
+/**
  * 构建 DNS 与 hosts：保留私有 DNS、节点域名 policy/fake-ip-filter，并按 hosts 改写节点 server
- * hosts改写条件（满足任意一个条件即可）：
- * 1. proxy-server-nameserver 不存在或为空
- * 2. proxy-server-nameserver 有且仅有一个 DNS 并且该 DNS 包含非空的 listen 值
- * 3. proxy-server-nameserver 有且仅有一个 DNS 并且该 DNS 包含 127.0.0.1 并且 listen 包含 0.0.0.0
+ * 按 proxy-server-nameserver 是否存在分两种情况（DNS 与策略字段成对取用）：
+ * - 不存在（缺失 / 空串 / 只含空值同义）→ **无条件**按 hosts 改写；
+ *   私有 DNS 取自 nameserver，节点域名策略取自 nameserver-policy
+ * - 存在 → 满足任一条件时改写：有且仅有一条 DNS 且指向本地监听（含非空 listen 值，或指向回环
+ *   127.0.0.1）；或 proxy-server-nameserver-policy 中存在「仅一条 DNS 且指向本地监听」的节点域名
+ *   条目（不要求全部条目满足）；
+ *   私有 DNS 取自 proxy-server-nameserver，节点域名策略取自 proxy-server-nameserver-policy
+ * 两种情况都丢弃指向本地 listen 的 policy 条目（新配置不再提供该监听），其特征是该节点域名已由
+ * hosts 改写，原域名不再分配私有 DNS；私有 DNS 逐域补齐（仅对缺少专属策略的节点域名写入
+ * 「节点域名: 私有 DNS」），且不覆盖 hosts 改写后的目标域名与被丢弃条目对应的节点域名
  */
 function buildDnsAndHostsConfig(config, filteredProxies) {
   const originalDnsConfig = config.dns || {};
   const listenValue = originalDnsConfig['listen'];
-  const rawProxyServerNameservers = originalDnsConfig['proxy-server-nameserver'];
 
-  const proxyServerNameservers = (
-    Array.isArray(rawProxyServerNameservers)
-      ? rawProxyServerNameservers
-      : rawProxyServerNameservers === undefined || rawProxyServerNameservers === null
-        ? []
-        : [rawProxyServerNameservers]
-  ).filter((dns) => String(dns ?? '').trim() !== '');
+  const normalizeDnsList = (raw) =>
+    (Array.isArray(raw) ? raw : raw === undefined || raw === null ? [] : [raw]).filter(
+      (dns) => String(dns ?? '').trim() !== '',
+    );
 
-  const isProxyServerNameserverEmpty = proxyServerNameservers.length === 0;
+  const toPolicyEntries = (raw) => (raw && typeof raw === 'object' ? Object.entries(raw) : []);
 
-  const shouldRewriteByListen =
-    proxyServerNameservers.length === 1 &&
-    typeof listenValue === 'string' &&
-    listenValue.length > 0 &&
-    (proxyServerNameservers.some((dns) => String(dns).toLowerCase().includes(listenValue.toLowerCase())) ||
-      (listenValue.includes('0.0.0.0') &&
-        proxyServerNameservers.some((dns) => String(dns).toLowerCase().includes('127.0.0.1'))));
+  const proxyServerNameservers = normalizeDnsList(originalDnsConfig['proxy-server-nameserver']);
+  const hasProxyServerNameserver = proxyServerNameservers.length > 0;
 
-  const shouldRewriteByHosts = isProxyServerNameserverEmpty || shouldRewriteByListen;
+  const policyEntries = toPolicyEntries(
+    hasProxyServerNameserver
+      ? originalDnsConfig['proxy-server-nameserver-policy']
+      : originalDnsConfig['nameserver-policy'],
+  );
 
-  const mappedProxies = shouldRewriteByHosts ? applyHostsToProxies(filteredProxies, config.hosts) : filteredProxies;
+  const originalProxyDomains = new Set(
+    filteredProxies
+      .filter((proxy) => typeof proxy.server === 'string')
+      .map((proxy) => proxy.server.toLowerCase())
+      .filter((server) => !isIpAddress(server)),
+  );
+
+  const isOriginalProxyDomain = createDomainMatcher(originalProxyDomains);
+
+  const shouldRewriteByPolicy = policyEntries
+    .filter(([domain]) => isOriginalProxyDomain(domain))
+    .some(([, dns]) => isSingleLocalListenDns(dns, listenValue));
+
+  const shouldRewriteByHosts =
+    !hasProxyServerNameserver || isSingleLocalListenDns(proxyServerNameservers, listenValue) || shouldRewriteByPolicy;
+
+  const rewriteTargets = new Set();
+  const mappedProxies = shouldRewriteByHosts
+    ? applyHostsToProxies(filteredProxies, config.hosts, (source, target) => {
+        if (source.toLowerCase() !== target.toLowerCase()) rewriteTargets.add(target.toLowerCase());
+      })
+    : filteredProxies;
 
   const proxyDomains = new Set(
     mappedProxies
@@ -1419,29 +1602,32 @@ function buildDnsAndHostsConfig(config, filteredProxies) {
 
   const matchProxyDomain = createDomainMatcher(proxyDomains);
 
-  const privateProxyServerNameservers = shouldRewriteByHosts ? [] : proxyServerNameservers;
-
   const isCommonDns = (dns) => {
     const value = String(dns).trim().toLowerCase();
     if (value === 'system' || value === 'system://') return true;
+
+    if (isLocalListenDns(value, listenValue)) return true;
 
     return commonDnsRegex.test(value);
   };
 
   const privateDNS = [
     ...new Set(
-      [...(originalDnsConfig['nameserver'] || []), ...privateProxyServerNameservers]
+      (hasProxyServerNameserver ? proxyServerNameservers : normalizeDnsList(originalDnsConfig['nameserver']))
         .map(stripDnsSuffix)
         .filter((dns) => dns.length > 0 && !isCommonDns(dns)),
     ),
   ];
 
   const matchedProxyPolicy = {};
-  for (const [domain, dns] of Object.entries({
-    ...originalDnsConfig['nameserver-policy'],
-    ...originalDnsConfig['proxy-server-nameserver-policy'],
-  })) {
+  const discardedPolicyPatterns = [];
+  for (const [domain, dns] of policyEntries) {
     if (!matchProxyDomain(domain)) continue;
+
+    if (isSingleLocalListenDns(dns, listenValue)) {
+      discardedPolicyPatterns.push(domain);
+      continue;
+    }
 
     const stripedDns = Array.isArray(dns) ? dns.map(stripDnsSuffix).filter((d) => d.length > 0) : stripDnsSuffix(dns);
     if (Array.isArray(stripedDns) && stripedDns.length === 0) continue;
@@ -1449,8 +1635,13 @@ function buildDnsAndHostsConfig(config, filteredProxies) {
     matchedProxyPolicy[domain] = stripedDns;
   }
 
-  if (privateDNS.length > 0 && Object.keys(matchedProxyPolicy).length === 0) {
+  const coveredPolicyDomains = [...discardedPolicyPatterns, ...Object.keys(matchedProxyPolicy)];
+  const isPolicyCovered = (domain) => coveredPolicyDomains.some((pattern) => matchDomainPattern(pattern, domain));
+
+  if (privateDNS.length > 0) {
     for (const domain of proxyDomains) {
+      if (rewriteTargets.has(domain) || isPolicyCovered(domain)) continue;
+
       matchedProxyPolicy[domain] = privateDNS;
     }
   }
@@ -1482,6 +1673,7 @@ function buildDnsAndHostsConfig(config, filteredProxies) {
     }),
     nameserver: foreignDNS,
     'nameserver-policy': {
+      '*': 'system',
       'rule-set:private': 'system',
       'rule-set:douyin': ['180.184.1.1#DIRECT', '180.184.2.2#DIRECT'],
       'rule-set:cn': chinaDNS,
@@ -1492,7 +1684,6 @@ function buildDnsAndHostsConfig(config, filteredProxies) {
 
   const hosts = {
     'doh.pub': ['1.12.12.12', '120.53.53.53'],
-    'cloudflare-dns.com': ['1.1.1.1', '1.0.0.1'],
     'dns.google': ['8.8.8.8', '8.8.4.4'],
 
     // 解决谷歌商店无法下载的问题
@@ -1539,6 +1730,20 @@ function main(config) {
 
   newConfig['dns'] = dns;
   newConfig['hosts'] = hosts;
+
+  newConfig['rules'] = [
+    ...priorityRules,
+    ...prefixRules,
+    ...(ruleOptionsEnable.屏蔽代理QUIC流量 ? blockForeignQuic : []),
+    ...functionalRules,
+    'RULE-SET,geolocation-!cn,默认代理',
+    'RULE-SET,cn_ip,直连',
+    'RULE-SET,private_ip,DIRECT',
+    ...functionalIpRules,
+    `MATCH,${ruleOptionsEnable.极简国内外分流模式 ? '默认代理' : '漏网之鱼'}`,
+    'NETWORK,UDP,REJECT',
+  ];
+
   newConfig['mixed-port'] = 7890;
   newConfig['allow-lan'] = true;
   newConfig['ipv6'] = true;
@@ -1564,7 +1769,7 @@ function main(config) {
     'write-to-system': false,
     server: 'ntp.aliyun.com',
     port: 123,
-    interval: 60,
+    interval: 360,
   };
 
   newConfig['tun'] = {
@@ -1587,18 +1792,6 @@ function main(config) {
     ...generatedRegionGroups,
   ];
   newConfig['rule-providers'] = finalRuleProviders;
-
-  newConfig['rules'] = [
-    ...priorityRules,
-    ...prefixRules,
-    ...(ruleOptionsEnable.屏蔽代理QUIC流量 ? blockForeignQuic : []),
-    ...functionalRules,
-    'RULE-SET,geolocation-!cn,默认代理',
-    'RULE-SET,cn_ip,直连',
-    'RULE-SET,private_ip,直连',
-    ...functionalIpRules,
-    `MATCH,${ruleOptionsEnable.极简国内外分流模式 ? '默认代理' : '漏网之鱼'}`,
-  ];
 
   return newConfig;
 }
